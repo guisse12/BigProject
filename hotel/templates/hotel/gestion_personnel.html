@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion du Personnel & Tâches - TerraNgayna</title>
+    <style>
+        :root {
+            --primary: #6B2737;
+            --secondary: #C9A84C;
+            --accent: #F5E6C8;
+            --bg: #FAF7F2;
+            --text: #2B2B2B;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 4px solid var(--primary);
+        }
+        h2, h3 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 0.5rem;
+        }
+        .form-box {
+            background-color: var(--bg);
+            padding: 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 2rem;
+            border: 1px solid #e1dcd6;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+            font-size: 0.9rem;
+            color: var(--primary);
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 0.5rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        .btn-submit {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-submit:hover { background-color: #521d2a; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 0.75rem;
+            border: 1px solid #e1dcd6;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+        .badge {
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .badge-a_faire { background-color: #fff3cd; color: #856404; }
+        .badge-en_cours { background-color: #d1ecf1; color: #0c5460; }
+        .badge-termine { background-color: #d4edda; color: #155724; }
+        
+        .btn-retour {
+            display: inline-block;
+            background-color: var(--secondary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-top: 1.5rem;
+            font-weight: bold;
+        }
+        .btn-retour:hover { background-color: #b5953e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Gestion du Personnel et Attribution des Tâches</h2>
+        <p>Coordination des réceptionnistes et des agents de ménage de l'hôtel.</p>
+
+        <!-- Formulaire d'attribution de tâche -->
+        <div class="form-box">
+            <h3>Attribuer une nouvelle tâche</h3>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="titre">Titre de la tâche :</label>
+                        <input type="text" id="titre" name="titre" required placeholder="Ex: Nettoyage suite 202">
+                    </div>
+                    <div class="form-group">
+                        <label for="assigne_a">Employé assigné :</label>
+                        <select id="assigne_a" name="assigne_a" required>
+                            <option value="">Sélectionner un employé</option>
+                            {% for emp in employes %}
+                                <option value="{{ emp.id }}">{{ emp.username }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="role_concerne">Rôle / Service :</label>
+                        <select id="role_concerne" name="role_concerne" required>
+                            <option value="menage">Agent de ménage</option>
+                            <option value="receptionniste">Réceptionniste</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label for="description">Instructions / Détails :</label>
+                    <textarea id="description" name="description" rows="2" placeholder="Précisions sur la tâche..."></textarea>
+                </div>
+                <button type="submit" class="btn-submit">Créer et assigner la tâche</button>
+            </form>
+        </div>
+
+        <h3>Liste des Tâches en cours</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Employé</th>
+                    <th>Rôle</th>
+                    <th>Description</th>
+                    <th>Statut</th>
+                    <th>Modifier le statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tache in taches %}
+                <tr>
+                    <td><strong>{{ tache.titre }}</strong></td>
+                    <td>{{ tache.assigne_a.username }}</td>
+                    <td>{{ tache.get_role_concerne_display }}</td>
+                    <td>{{ tache.description }}</td>
+                    <td>
+                        <span class="badge badge-{{ tache.statut }}">
+                            {{ tache.get_statut_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <form method="POST" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="tache_id" value="{{ tache.id }}">
+                            <select name="nouveau_statut" aria-label="Modifier le statut de la tâche" onchange="this.form.submit()" style="padding: 0.3rem; border-radius: 4px;">
+                                <option value="" disabled selected>Changer...</option>
+                                <option value="a_faire">À faire</option>
+                                <option value="en_cours">En cours</option>
+                                <option value="termine">Terminée</option>
+                            </select>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">Aucune tâche assignée pour le moment.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+        <a href="{% url 'tableau_bord_admin' %}" class="btn-retour">Tableau de bord Admin</a>
+        <a href="{% url 'accueil' %}" class="btn-retour" style="background-color: var(--primary); margin-left: 10px;">Retour au site</a>
+    </div>
+</body>
+</html>

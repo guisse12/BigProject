@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TerraNgayna - Hôtel & Spa Haut de Gamme au Sénégal</title>
+    <style>
+        :root {
+            --primary: #6B2737;
+            --secondary: #C9A84C;
+            --accent: #F5E6C8;
+            --bg: #FAF7F2;
+            --text: #2B2B2B;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 4px solid var(--secondary);
+            position: relative;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            letter-spacing: 2px;
+        }
+        header p {
+            color: var(--accent);
+            font-style: italic;
+        }
+        .user-nav {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+        }
+        .user-nav a {
+            color: white;
+            background-color: var(--secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        .user-nav a:hover {
+            background-color: #b5953e;
+        }
+        .btn-admin {
+            background-color: var(--primary) !important;
+            border: 1px solid var(--secondary);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        /* Styles pour la barre de recherche */
+        .search-box {
+            background: white;
+            padding: 1.5rem;
+            margin: 0 auto 2rem auto;
+            max-width: 800px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e1dcd6;
+        }
+        .search-form {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-end;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+        .form-group input {
+            padding: 0.6rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+        }
+        .btn-search {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.65rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        .btn-search:hover {
+            background-color: #521d2a;
+        }
+        .btn-reset {
+            color: var(--primary);
+            text-decoration: underline;
+            margin-left: 10px;
+            font-size: 0.9rem;
+        }
+
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 0.5rem;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e1dcd6;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+        }
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .card-content {
+            padding: 1.5rem;
+        }
+        .card-content h3 {
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 1.25rem;
+        }
+        .price {
+            color: var(--secondary);
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 1rem 0 0.5rem 0;
+        }
+        .btn {
+            display: block;
+            text-align: center;
+            background-color: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-top: 1rem;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+        .btn:hover {
+            background-color: #521d2a;
+        }
+        .no-room {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e1dcd6;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="user-nav">
+            {% if user.is_authenticated %}
+                <a href="{% url 'espace_client' %}">Mon Espace Client</a>
+                {% if user.is_staff %}
+                    <a href="{% url 'tableau_bord_admin' %}" class="btn-admin">Tableau de bord</a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'login' %}">Connexion</a>
+            {% endif %}
+        </div>
+        <h1>TerraNgayna</h1>
+        <p>Tourisme et hôtellerie haut de gamme au Sénégal</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- MODULE DE RECHERCHE PAR DATES -->
+        <div class="search-box">
+            <form method="GET" action="" class="search-form">
+                <div class="form-group">
+                    <label for="date_arrivee">Date d'arrivée :</label>
+                    <input type="date" id="date_arrivee" name="date_arrivee" value="{{ date_arrivee }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="date_depart">Date de départ :</label>
+                    <input type="date" id="date_depart" name="date_depart" value="{{ date_depart }}" required>
+                </div>
+                <div class="form-group" style="flex-direction: row; align-items: center;">
+                    <button type="submit" class="btn-search">Vérifier la disponibilité</button>
+                    {% if date_arrivee and date_depart %}
+                        <a href="{% url 'accueil' %}" class="btn-reset">Réinitialiser</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+        <!-- FIN DU MODULE DE RECHERCHE -->
+
+        <h2>Nos Chambres Disponibles</h2>
+        
+        {% if date_arrivee and date_depart %}
+            <p style="color: #2e7d32; font-weight: bold; margin-bottom: 1.5rem;">Résultats pour un séjour du {{ date_arrivee }} au {{ date_depart }}</p>
+        {% endif %}
+
+        <div class="grid">
+            {% for chambre in chambres %}
+                <div class="card">
+                    {% if chambre.image %}
+                        <img src="{{ chambre.image.url }}" alt="Chambre {{ chambre.numero }}">
+                    {% else %}
+                        <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=600&q=80" alt="Chambre par défaut">
+                    {% endif %}
+                    <div class="card-content">
+                        <h3>Chambre N° {{ chambre.numero }} - {{ chambre.categorie.nom }}</h3>
+                        <p>{{ chambre.categorie.description }}</p>
+                        <div class="price">{{ chambre.categorie.tarif_nuit }} FCFA / nuit</div>
+                        <a href="{% url 'reserver_chambre' chambre.id %}" class="btn">Réserver ce séjour</a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="no-room">
+                    <p>Aucune chambre disponible pour le moment ou pour les dates sélectionnées.</p>
+                    <p style="font-size: 0.9rem; color: #666;">Connectez-vous au <a href="/admin/" style="color: var(--primary);">back-office</a> pour en ajouter ou modifier les disponibilités.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

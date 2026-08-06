@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facture - Réservation #{{ reservation.id }}</title>
+    <style>
+        body { 
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; 
+            background: #fff; 
+            color: #333; 
+            padding: 2rem; 
+            max-width: 800px; 
+            margin: auto; 
+        }
+        .header { 
+            border-bottom: 2px solid #6B2737; 
+            padding-bottom: 1rem; 
+            margin-bottom: 2rem; 
+            display: flex; 
+            justify-content: space-between; 
+        }
+        .hotel-name { 
+            color: #6B2737; 
+            font-size: 24px; 
+            font-weight: bold; 
+        }
+        .invoice-title { 
+            font-size: 20px; 
+            color: #555; 
+            text-align: right; 
+        }
+        .details { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 1.5rem; 
+        }
+        .details th, .details td { 
+            border: 1px solid #ddd; 
+            padding: 10px; 
+            text-align: left; 
+        }
+        .details th { 
+            background-color: #6B2737; 
+            color: white; 
+        }
+        .total-box { 
+            margin-top: 2rem; 
+            text-align: right; 
+            font-size: 18px; 
+            font-weight: bold; 
+            color: #6B2737; 
+        }
+        .btn-print { 
+            background: #C9A84C; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            font-size: 16px; 
+            cursor: pointer; 
+            border-radius: 4px; 
+            margin-top: 2rem; 
+        }
+        @media print { 
+            .btn-print { display: none; } 
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div>
+            <div class="hotel-name">TerraNgayna</div>
+            <div>Tourisme et hôtellerie haut de gamme au Sénégal</div>
+        </div>
+        <div class="invoice-title">
+            FACTURE DE SÉJOUR<br>
+            <small style="font-size: 12px; color: #777;">Réf: #TRG-{{ reservation.id }}</small>
+        </div>
+    </div>
+
+    <p><strong>Client :</strong> {{ reservation.client.get_full_name|default:reservation.client.username }}</p>
+    <p><strong>Date de réservation :</strong> {{ reservation.date_creation|date:"d/m/Y" }}</p>
+
+    <table class="details">
+        <tr>
+            <th>Description / Prestation</th>
+            <th>Période / Quantité</th>
+            <th>Montant (FCFA)</th>
+        </tr>
+        <tr>
+            <td>Chambre N° {{ reservation.chambre.numero }} ({{ reservation.chambre.categorie.nom }})</td>
+            <td>Du {{ reservation.date_arrivee }} au {{ reservation.date_depart }} ({{ nb_nuits }} nuit(s))</td>
+            <td>{{ prix_chambre }} FCFA</td>
+        </tr>
+        {% for service in reservation.services.all %}
+        <tr>
+            <td>Service additionnel : {{ service.nom }}</td>
+            <td>1</td>
+            <td>{{ service.prix }} FCFA</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <div class="total-box">
+        Montant Total : {{ montant_total }} FCFA
+    </div>
+
+    <center>
+        <button class="btn-print" onclick="window.print()">Télécharger / Imprimer en PDF</button>
+    </center>
+</body>
+</html>

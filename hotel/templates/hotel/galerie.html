@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galerie & Visite Virtuelle - TerraNgayna</title>
+    <style>
+        :root {
+            --primary: #6B2737;
+            --secondary: #C9A84C;
+            --accent: #F5E6C8;
+            --bg: #FAF7F2;
+            --text: #2B2B2B;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 4px solid var(--primary);
+        }
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 0.5rem;
+        }
+        /* Filtres */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            background-color: var(--bg);
+            border: 1px solid var(--secondary);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        /* Grille Galerie */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .gallery-card {
+            background: white;
+            border: 1px solid #e1dcd6;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        .gallery-card:hover {
+            transform: translateY(-5px);
+        }
+        .gallery-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+        .gallery-info {
+            padding: 1rem;
+        }
+        .gallery-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: var(--primary);
+        }
+        .gallery-info p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        /* Section Visite Virtuelle Bonus */
+        .virtual-tour-box {
+            margin-top: 3rem;
+            background-color: var(--accent);
+            padding: 2rem;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid var(--secondary);
+        }
+        .virtual-tour-box h3 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+        .btn-retour {
+            display: inline-block;
+            background-color: var(--secondary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-top: 2rem;
+            font-weight: bold;
+        }
+        .btn-retour:hover { background-color: #b5953e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Galerie Photo & Visite Virtuelle</h2>
+        <p>Découvrez les espaces d'exception de l'hôtel TerraNgayna à travers notre galerie immersive.</p>
+
+        <!-- Filtres de catégories -->
+        <div class="filters">
+            <a href="?categorie=tous" class="filter-btn {% if categorie_actuelle == 'tous' %}active{% endif %}">Tous</a>
+            <a href="?categorie=chambres" class="filter-btn {% if categorie_actuelle == 'chambres' %}active{% endif %}">Chambres & Suites</a>
+            <a href="?categorie=exterieur" class="filter-btn {% if categorie_actuelle == 'exterieur' %}active{% endif %}">Extérieur & Jardin</a>
+            <a href="?categorie=restauration" class="filter-btn {% if categorie_actuelle == 'restauration' %}active{% endif %}">Restauration & Bar</a>
+            <a href="?categorie=evenements" class="filter-btn {% if categorie_actuelle == 'evenements' %}active{% endif %}">Événements</a>
+        </div>
+
+        <!-- Grille des photos -->
+        <div class="gallery-grid">
+            {% for photo in photos %}
+            <div class="gallery-card">
+                {% if photo.image %}
+                    <img src="{{ photo.image.url }}" alt="{{ photo.titre }}">
+                {% endif %}
+                <div class="gallery-info">
+                    <h4>{{ photo.titre }}</h4>
+                    <p>{{ photo.description|default:"Vue panoramique de l'hôtel TerraNgayna." }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <p style="grid-column: 1 / -1; text-align: center; color: #777;">Aucune photo disponible pour cette catégorie pour le moment.</p>
+            {% endfor %}
+        </div>
+
+        <!-- Section Visite Virtuelle [BONUS] -->
+        <div class="virtual-tour-box">
+            <h3>Expérience Visite Virtuelle 360°</h3>
+            <p>Plongez au cœur de nos suites et de notre grand hall comme si vous y étiez.</p>
+            <!-- Exemple d'intégration d'un lecteur 360 ou Iframe interactif -->
+            <div style="background: #000; color: #fff; padding: 3rem; border-radius: 4px; margin-top: 1rem;">
+                <p>[ Module de Visite Virtuelle 360° Interactif Intégré ]</p>
+                <small style="color: var(--secondary);">Compatible Matterport / Kuula / Panoramas WebGL</small>
+            </div>
+        </div>
+
+        <a href="{% url 'accueil' %}" class="btn-retour">Retour à l'accueil</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Administrateur - TerraNgayna</title>
+    <style>
+        :root {
+            --primary: #6B2737;
+            --secondary: #C9A84C;
+            --accent: #F5E6C8;
+            --bg: #FAF7F2;
+            --text: #2B2B2B;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            min-height: 100vh;
+        }
+        /* Style de la Sidebar */
+        .sidebar {
+            width: 260px;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            border-right: 4px solid var(--secondary);
+            flex-shrink: 0;
+        }
+        .sidebar-header {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .sidebar-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            color: white;
+            border: none;
+            padding: 0;
+        }
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+        }
+        .sidebar-menu li a {
+            display: block;
+            padding: 1rem 1.5rem;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background-color: rgba(201, 168, 76, 0.2);
+            border-left-color: var(--secondary);
+        }
+
+        /* Contenu Principal */
+        .main-content {
+            flex-grow: 1;
+            padding: 2.5rem;
+            overflow-y: auto;
+        }
+        .container-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border: 1px solid #e1dcd6;
+        }
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 0.5rem;
+            margin-top: 0;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .stat-card {
+            background-color: var(--bg);
+            border: 1px solid #e1dcd6;
+            border-radius: 6px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+        .stat-card h3 {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #666;
+            text-transform: uppercase;
+        }
+        .stat-card .value {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-top: 0.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        th, td {
+            padding: 0.75rem;
+            border: 1px solid #e1dcd6;
+            text-align: left;
+        }
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barre Latérale (Sidebar) -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>TerraNgayna</h2>
+            <p style="font-size: 0.8rem; color: var(--accent); margin: 5px 0 0;">Gestion Hôtelière</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="{% url 'tableau_bord_admin' %}" class="active">Tableau de bord</a></li>
+            <li><a href="{% url 'gestion_check_in_out' %}">Check-in / Check-out</a></li>
+            <li><a href="{% url 'gestion_personnel_taches' %}">Personnel & Tâches</a></li>
+            <li><a href="{% url 'admin:index' %}">Back-office Django</a></li>
+            <li><a href="{% url 'accueil' %}">Retour au site public</a></li>
+        </ul>
+    </div>
+
+    <!-- Contenu de la page -->
+    <div class="main-content">
+        <div class="container-card">
+            <h2>Tableau de Bord Administrateur</h2>
+            <p>Suivi statistique, taux d'occupation et revenus générés de l'hôtel.</p>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Chambres Totales</h3>
+                    <div class="value">{{ total_chambres }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Réservations Validées</h3>
+                    <div class="value">{{ reservations_validees }}</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Taux d'occupation</h3>
+                    <div class="value">{{ taux_occupation }} %</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Revenus Générés</h3>
+                    <div class="value" style="font-size: 1.2rem;">{{ revenus_totaux }} FCFA</div>
+                </div>
+            </div>
+
+            <h2>Dernières Réservations Enregistrées</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Client</th>
+                        <th>Chambre N°</th>
+                        <th>Arrivée</th>
+                        <th>Départ</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for res in dernieres_reservations %}
+                    <tr>
+                        <td>#{{ res.id }}</td>
+                        <td>{{ res.client.username }}</td>
+                        <td>{{ res.chambre.numero }}</td>
+                        <td>{{ res.date_arrivee }}</td>
+                        <td>{{ res.date_depart }}</td>
+                        <td>
+                            {% if res.validee %}
+                                <span style="color: #2e7d32; font-weight: bold;">Validée</span>
+                            {% else %}
+                                <span style="color: #ed6c02; font-weight: bold;">En attente</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center;">Aucune réservation enregistrée pour le moment.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</body>
+</html>

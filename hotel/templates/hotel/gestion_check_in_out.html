@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Check-in / Check-out - TerraNgayna</title>
+    <style>
+        :root {
+            --primary: #6B2737;
+            --secondary: #C9A84C;
+            --accent: #F5E6C8;
+            --bg: #FAF7F2;
+            --text: #2B2B2B;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-top: 4px solid var(--primary);
+        }
+        h2 {
+            color: var(--primary);
+            border-bottom: 2px solid var(--secondary);
+            padding-bottom: 0.5rem;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+        th, td {
+            padding: 0.75rem;
+            border: 1px solid #e1dcd6;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+        th {
+            background-color: var(--primary);
+            color: white;
+        }
+        .badge {
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+        .badge-confirmee { background-color: #fff3cd; color: #856404; }
+        .badge-check_in { background-color: #d4edda; color: #155724; }
+        .badge-check_out { background-color: #d1ecf1; color: #0c5460; }
+        .badge-annulee { background-color: #f8d7da; color: #721c24; }
+        
+        .btn-action {
+            padding: 0.4rem 0.8rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            color: white;
+            margin-right: 5px;
+        }
+        .btn-in { background-color: #28a745; }
+        .btn-out { background-color: #17a2b8; }
+        .btn-in:hover { background-color: #218838; }
+        .btn-out:hover { background-color: #138496; }
+        
+        .btn-retour {
+            display: inline-block;
+            background-color: var(--secondary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            text-decoration: none;
+            margin-top: 1.5rem;
+            font-weight: bold;
+        }
+        .btn-retour:hover { background-color: #b5953e; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Gestion des Arrivées et Départs (Check-in / Check-out)</h2>
+        <p>Espace réservé au personnel de réception pour le suivi des séjours.</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Client</th>
+                    <th>Chambre N°</th>
+                    <th>Arrivée</th>
+                    <th>Départ</th>
+                    <th>Statut Actuel</th>
+                    <th>Actions / Modifier le statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for res in reservations %}
+                <tr>
+                    <td>#{{ res.id }}</td>
+                    <td>{{ res.client.username }}</td>
+                    <td>Chambre {{ res.chambre.numero }}</td>
+                    <td>{{ res.date_arrivee }}</td>
+                    <td>{{ res.date_depart }}</td>
+                    <td>
+                        <span class="badge badge-{{ res.statut }}">
+                            {{ res.get_statut_display }}
+                        </span>
+                    </td>
+                    <td>
+                        <form method="POST" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="reservation_id" value="{{ res.id }}">
+                            {% if res.statut != 'check_in' %}
+                                <button type="submit" name="nouveau_statut" value="check_in" class="btn-action btn-in">Check-in</button>
+                            {% endif %}
+                            {% if res.statut != 'check_out' %}
+                                <button type="submit" name="nouveau_statut" value="check_out" class="btn-action btn-out">Check-out</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center;">Aucune réservation enregistrée.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+        <a href="{% url 'tableau_bord_admin' %}" class="btn-retour">Tableau de bord Admin</a>
+        <a href="{% url 'accueil' %}" class="btn-retour" style="background-color: var(--primary); margin-left: 10px;">Retour au site</a>
+    </div>
+</body>
+</html>

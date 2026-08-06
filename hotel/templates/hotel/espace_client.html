@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Espace Client - TerraNgayna</title>
+    <style>
+        body { 
+            font-family: sans-serif; 
+            background-color: #FAF7F2; 
+            color: #2B2B2B; 
+            padding: 2rem; 
+        }
+        .container { 
+            max-width: 950px; 
+            margin: auto; 
+            background: white; 
+            padding: 2rem; 
+            border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1); 
+            border-top: 4px solid #6B2737; 
+        }
+        h2 { 
+            color: #6B2737; 
+        }
+        .fidelite-box {
+            background-color: #F5E6C8;
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #C9A84C;
+        }
+        .fidelite-box h3 {
+            margin-top: 0;
+            color: #6B2737;
+            font-size: 1.1rem;
+        }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 1.5rem; 
+        }
+        th, td { 
+            padding: 0.75rem; 
+            border: 1px solid #e1dcd6; 
+            text-align: left; 
+        }
+        th { 
+            background-color: #6B2737; 
+            color: white; 
+        }
+        .badge-valide {
+            color: #2e7d32;
+            font-weight: bold;
+        }
+        .badge-attente {
+            color: #ed6c02;
+            font-weight: bold;
+        }
+        .btn-facture {
+            color: #6B2737;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .btn-facture:hover {
+            text-decoration: underline;
+        }
+        .btn-accueil { 
+            display: inline-block; 
+            background-color: #C9A84C; 
+            color: white; 
+            padding: 0.5rem 1rem; 
+            border-radius: 4px; 
+            text-decoration: none; 
+            margin-top: 1.5rem; 
+        }
+        .btn-accueil:hover { 
+            background-color: #b5953e; 
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Mes Réservations - TerraNgayna</h2>
+        <p>Bienvenue dans votre espace personnel.</p>
+
+        <!-- Bloc du Programme de Fidélité [BONUS] -->
+        <div class="fidelite-box">
+            <h3>Programme de Fidélité TerraNgayna</h3>
+            <p>Vous possédez actuellement <strong>{{ profil.points_fidelite }} points de fidélité</strong>.</p>
+            <p style="font-size: 0.9rem; margin-bottom: 0;">Gagnez 10 points par nuit réservée et profitez de réductions exclusives lors de vos prochains séjours !</p>
+        </div>
+        
+        {% if reservations %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Chambre N°</th>
+                        <th>Catégorie</th>
+                        <th>Arrivée</th>
+                        <th>Départ</th>
+                        <th>Montant Total</th>
+                        <th>Statut</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                        <tr>
+                            <td>{{ reservation.chambre.numero }}</td>
+                            <td>{{ reservation.chambre.categorie.nom }}</td>
+                            <td>{{ reservation.date_arrivee }}</td>
+                            <td>{{ reservation.date_depart }}</td>
+                            <td><strong>{{ reservation.calculer_montant_total }} FCFA</strong></td>
+                            <td>
+                                {% if reservation.validee %}
+                                    <span class="badge-valide">Validée</span>
+                                {% else %}
+                                    <span class="badge-attente">En attente</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'telecharger_facture' reservation.id %}" target="_blank" class="btn-facture">📄 Facture</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Vous n'avez pas encore effectué de réservation.</p>
+        {% endif %}
+        
+        <br>
+        <a href="{% url 'accueil' %}" class="btn-accueil">Retour à l'accueil</a>
+    </div>
+</body>
+</html>
